@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ketersediaan Bed</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#1f2933}
+  h1{font-size:20px;margin:0 0 4px} p{margin:0 0 16px;color:#616e7c}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px #0002}
+  .card h2{font-size:15px;margin:0} .big{font-size:36px;font-weight:700;color:#0f7b55}
+  .nol{color:#b42318} .card div:last-child{font-size:13px;color:#616e7c}
+</style>
+</head>
+<body>
+<h1>Ketersediaan Bed</h1>
+<p id="info">Memuat...</p>
+<div class="grid" id="grid"></div>
+<script>
+// GANTI dengan URL Web app Apps Script kamu (berakhiran /exec)
+const API = 'https://script.google.com/macros/s/AKfycbzjKUh7-4EPkc0t5aI261zvEGBPPy1XLMdwvuVDzbmV7euAu5Vh4TQmquGGEJAM1o8/exec';
+// Kunci TIDAK ditulis di sini; ambil dari link: .../#k=VIEW_KEY
+const key = new URLSearchParams(location.hash.slice(1)).get('k');
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text; if (cls) e.className = cls;
+  return e;
+}
+
+async function muat() {
+  const info = document.getElementById('info');
+  if (!key) { info.textContent = 'Link kurang lengkap (#k=... tidak ada).'; return; }
+  try {
+    const res = await fetch(API + '?format=json&k=' + encodeURIComponent(key));
+    const d = await res.json();
+    if (!d) { info.textContent = 'Belum ada data dari komputer admission.'; return; }
+    info.textContent = 'Update: ' + d.waktu + ' WIB · Antrean wait list: ' + d.antrean;
+    document.getElementById('grid').replaceChildren(...d.lokasi.map(l => {
+      const c = el('div', '', 'card');
+      c.append(el('h2', l.nama),
+        el('div', l.tersedia, l.tersedia > 0 ? 'big' : 'big nol'),
+        el('div', `tersedia dari ${l.total} · terisi ${l.terisi} · dibooking ${l.dibooking} · rencana pulang ${l.rencana_pulang}`));
+      return c;
+    }));
+  } catch (e) {
+    info.textContent = 'Gagal memuat. Cek URL, kunci, dan koneksi.';
+  }
+}
+muat();
+setInterval(muat, 60000);
+</script>
+</body>
+</html>
