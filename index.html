@@ -79,7 +79,7 @@ button,input{font:inherit;color:var(--ink);cursor:pointer}
 <div id="peta"></div>
 </main>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbxsyvklaYqnlLIAQ36HLDO43hu5CKLgmm-2RBr3ijk1j9x0eANIH2G9pLXFBXxp1JEp/exec';
+const API = 'https://script.google.com/macros/s/AKfycbxSOhcEFskOxDRxdcnKZnqLbF3sF9Qx29v1kD16enSaTKmsL_xspzx_fMls2X-JwtOh/exec';
 // Kunci TIDAK ditanam di file; diketik sekali lalu diingat di perangkat ini.
 let key = '';
 try { key = localStorage.getItem('kunci') || ''; } catch (e) {}
@@ -99,9 +99,28 @@ function el(tag, cls, text) {
   return e;
 }
 function legenda() {
-  [['#94a3b8','Kosong'],['#64748b','Terisi'],['#f97316','Rencana Pulang'],['#eab308','Pulang'],['#22c55e','Pindah Kamar'],['#0f8a66','Waiting'],['#d97706','Bisa ADHOC'],['#e5484d','Isolasi']].forEach(([w,n]) => {
+  [['#94a3b8','Kosong'],['#1e3a8a','Laki-laki'],['#be185d','Perempuan'],['#bfdbfe','Anak L'],['#fbcfe8','Anak P'],['#64748b','Terisi'],['#f97316','Rencana Pulang'],['#eab308','Pulang'],['#22c55e','Pindah Kamar'],['#0f8a66','Waiting'],['#d97706','Bisa ADHOC'],['#e5484d','Isolasi']].forEach(([w,n]) => {
     const s = el('span'), i = el('i'); i.style.background = w; s.append(i, n); $('legenda').append(s);
   });
+}
+function dashboard() {
+  const d = data && data.operan_dash;
+  if (!d) return [];
+  const kotak = el('div', 'stat');
+  [['Catatan Masuk', d.masuk], ['Petugas Aktif', d.petugas], ['Selesai', d.selesai], ['Belum Selesai', d.belum]].forEach(([n, v]) => {
+    const x = el('div', '', n); x.append(el('b', '', v)); kotak.append(x);
+  });
+  const kat = el('div', 'item');
+  kat.append(el('div', 'nm', 'Catatan per kategori (' + d.bulan + ')'));
+  const maks = Math.max(1, ...d.kategori.map(k => k.aktif + k.selesai));
+  d.kategori.forEach(k => {
+    const garis = el('div'); garis.style.cssText = 'display:flex;height:8px;margin:2px 0 8px';
+    [[k.aktif, '#0f8a66'], [k.selesai, '#2563eb']].forEach(([v, w]) => {
+      const i = el('i'); i.style.width = (v / maks * 100) + '%'; i.style.background = w; garis.append(i);
+    });
+    kat.append(el('small', '', k.nama + ': ' + k.aktif + ' aktif, ' + k.selesai + ' selesai'), garis);
+  });
+  return [kotak, kat, el('h2', '', 'Catatan aktif')];
 }
 function daftar() {
   const list = (data && data[menu]) || [];
@@ -130,7 +149,7 @@ function gambar() {
   const peta = menu === 'peta';
   ['tab', 'stat', 'legenda'].forEach(i => $(i).style.display = peta ? '' : 'none');
   document.querySelector('.app h1').textContent = MENU[menu];
-  if (!peta) { $('peta').replaceChildren(...daftar()); return; }
+  if (!peta) { $('peta').replaceChildren(...(menu === 'operan' ? dashboard() : []), ...daftar()); return; }
   $('tab').replaceChildren(...Object.keys(DENAH).map(k => {
     const b = el('button', k === lokasi ? 'aktif' : '', DENAH[k].label.replace('Ward ', '').replace(' BI', ''));
     b.onclick = () => { lokasi = k; gambar(); };
@@ -154,6 +173,7 @@ function gambar() {
     return line;
   }));
 }
+const teksWarna = w => ({'#bfdbfe': '#1e3a8a', '#fbcfe8': '#831843'}[w] || '#fff');
 function kartu(g, c, isi) {
   const k = el('div', 'kartu ' + c.tanda + (c.kolom.flat().length > 1 ? ' lebar' : ''));
   const kode = c.kolom.flat().map(x => isi[x[1]] || '').join('');
@@ -168,12 +188,25 @@ function kartu(g, c, isi) {
       const s = isi[id] || '';
       const pokok = ['p','r','m','t','b'].find(x => s.includes(x)) || '';
       const bed = el('div', 'bed' + (pokok && pokok !== 'b' ? ' isi ' : ' ') + pokok);
+      bed.dataset.id = id;
       if (!vip) bed.append(el('b', '', huruf ? 'Bed ' + huruf : id));
       bed.append(el('span', '', pokok ? NAMA[pokok] + (s.length > 1 ? ' (' + s.length + ' pasien)' : '') : 'Kosong'));
       ((data.nama || {})[lokasi]?.[id] || []).forEach(n => bed.append(el('span', 'nm', n)));
       kol.append(bed);
     });
     wrap.append(kol);
+  });
+  const pw = (data.warna || {})[lokasi] || {};
+  const ids = c.kolom.flat().map(x => x[1]);
+  const utk = ids.map(id => pw[id]).filter(Boolean);
+  const pilih = ['#eab308', '#f97316'].find(w => utk.includes(w)) || utk[0];
+  if (pilih) { head.style.background = pilih; head.style.color = teksWarna(pilih); }
+  wrap.querySelectorAll('.bed').forEach(bed => {
+    const w = pw[bed.dataset.id];
+    if (!w) return;
+    bed.style.background = w;
+    bed.style.color = teksWarna(w);
+    bed.querySelectorAll('.nm').forEach(n => n.style.color = teksWarna(w));
   });
   k.append(head, wrap);
   return k;
