@@ -2,50 +2,96 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Peta Kamar</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f7f6;--panel:#fff;--ink:#0e1f1a;--mute:#5b6e67;--line:rgba(14,40,30,.12);--acc:#0f8a66;--red:#e5484d;--amber:#d97706}
-@media (prefers-color-scheme:dark){:root{--bg:#08110e;--panel:#0f1b17;--ink:#e6f1ed;--mute:#92a9a1;--line:rgba(255,255,255,.12);--acc:#34d399}}
-*{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:16px;background:var(--bg);color:var(--ink)}
-h1{margin:0;font-size:28px} #info{color:var(--mute);font-size:13px;margin:4px 0 12px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-nav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
-nav button.aktif{background:var(--acc);color:#fff;border-color:transparent}
-.stat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.stat div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 18px;min-width:100px;font-size:11px;color:var(--mute);text-transform:uppercase}
-.stat b{display:block;font-size:20px;color:var(--ink)}
-.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:14px}
-.legenda i{display:inline-block;width:13px;height:13px;border-radius:5px;margin-right:6px;vertical-align:-2px}
-#peta{overflow-x:auto;padding-bottom:8px}
-.baris{display:grid;gap:8px;margin-bottom:18px;align-items:start}
-.kartu{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:5px}
-.kartu.iso{border-color:var(--red)} .kartu.adhoc{border-color:var(--amber)}
-.kepala{color:#fff;border-radius:8px;text-align:center;font-weight:800;font-size:13px;padding:8px 2px;margin-bottom:5px}
-.bed-wrap{display:flex;gap:4px} .kolom{flex:1;display:flex;flex-direction:column;gap:4px}
-.bed{border-radius:8px;border:1px solid var(--line);min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11px;padding:4px 2px;color:var(--mute)}
-.bed b{font-size:12px;color:var(--ink)}
-.bed.isi{background:#64748b22;border-left:5px solid #64748b;color:var(--ink)}
+:root{color-scheme:light dark;--bg:#fff;--bg-alt:#f5f7fb;--panel:#fff;--ink:#0b1220;--mute:#5b6579;--line:rgba(15,23,42,.10);--acc:#2563eb;--acc-btn:#2563eb;--ok:#059669;--warn:#d97706;--bad:#e11d48;--chip:#f1f5f9;--glass:rgba(255,255,255,.78);--shadow:0 10px 24px -16px rgba(15,23,42,.18);--shadow-lg:0 18px 34px -18px rgba(37,99,235,.28);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=dark]{--bg:#070b16;--bg-alt:#0b1120;--panel:#0f172a;--ink:#e8edf7;--mute:#97a3ba;--line:rgba(255,255,255,.10);--acc:#60a5fa;--ok:#34d399;--bad:#fb7185;--chip:rgba(255,255,255,.06);--glass:rgba(15,23,42,.72);--shadow:0 10px 24px -16px rgba(0,0,0,.6);--shadow-lg:0 18px 34px -18px rgba(96,165,250,.3)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070b16;--bg-alt:#0b1120;--panel:#0f172a;--ink:#e8edf7;--mute:#97a3ba;--line:rgba(255,255,255,.10);--acc:#60a5fa;--ok:#34d399;--bad:#fb7185;--chip:rgba(255,255,255,.06);--glass:rgba(15,23,42,.72);--shadow:0 10px 24px -16px rgba(0,0,0,.6);--shadow-lg:0 18px 34px -18px rgba(96,165,250,.3)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-image:linear-gradient(to right,color-mix(in srgb,var(--ink) 4%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--ink) 4%,transparent) 1px,transparent 1px);background-size:60px 60px}
+.app{max-width:1200px;margin:0 auto;padding:calc(84px + env(safe-area-inset-top)) clamp(12px,4vw,40px) calc(40px + env(safe-area-inset-bottom))}
+h1{margin:0;font-size:clamp(1.6rem,6vw,2.3rem);letter-spacing:-.03em;line-height:1.1} h2{font-size:1.02rem;margin:18px 0 8px}
+#info{color:var(--mute);font-size:13px;margin:4px 0 14px}
+button,input{font:inherit;color:var(--ink);cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.topnav{position:fixed;inset:0 0 auto;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) clamp(12px,4vw,40px) 12px}
+.logo,#menu,.titik{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px -10px rgba(15,23,42,.2)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;padding:8px 14px;border-radius:99px}
+.mark{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+#menu{display:flex;gap:4px;padding:5px;border-radius:99px;font-size:.88rem}
+#menu button{border:0;background:none;color:var(--mute);padding:7px 14px;border-radius:99px;min-height:36px}
+#menu button.aktif{background:var(--acc-btn);color:#fff}
+.titik{display:none;width:44px;height:44px;border-radius:50%;font-size:20px}
+@media (max-width:760px){
+ .titik{display:block}
+ #menu{display:none;position:fixed;top:calc(64px + env(safe-area-inset-top));left:12px;right:12px;flex-direction:column;border-radius:18px;padding:8px;background:var(--panel);box-shadow:0 18px 40px -14px rgba(15,23,42,.4);font-size:15px}
+ #menu.buka{display:flex}
+ #menu button{text-align:left;min-height:46px;border-radius:12px;padding:10px 14px}
+}
+#tab{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+#tab button{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:12px;min-height:40px;padding:0 14px;font-size:13px;font-weight:600}
+#tab button.aktif{background:var(--acc-btn);color:#fff;border-color:transparent}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat div,.item,.kartu,.kotak{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.stat div{border-radius:18px;padding:12px 14px;font-size:12px;font-weight:600;color:var(--mute)}
+.stat b{display:block;font-size:2rem;line-height:1.2;font-weight:800;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
+.legenda{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:14px}
+.legenda span{background:var(--chip);border-radius:99px;padding:3px 10px;font-weight:600}
+.legenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.baris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.baris>div:empty{display:none}
+.kartu{border-radius:18px;padding:7px;display:flex;flex-direction:column}
+.kartu.lebar{grid-column:1/-1}
+.kartu.iso{border:2px solid var(--bad)} .kartu.adhoc{border-top:3px solid var(--warn)}
+.kepala{color:#fff;border-radius:12px;text-align:center;font-weight:800;padding:6px 2px;margin-bottom:6px}
+.bed-wrap{display:flex;gap:6px;flex:1} .kolom{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.bed{flex:1;min-height:64px;border-radius:12px;background:var(--chip);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.4;padding:6px 3px;color:var(--mute)}
+.bed.isi{color:var(--ink);border-left:5px solid #64748b}
 .bed.r{border-left-color:#f97316;background:#f9731626} .bed.p{border-left-color:#eab308;background:#eab30826}
-.bed.m{border-left-color:#22c55e} .bed.b{border:1.5px dashed var(--acc);color:var(--acc)}
+.bed.m{border-left-color:var(--ok)} .bed.b{border:1.5px dashed var(--acc);color:var(--acc)}
+.nm{font-weight:800;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.item{border-left:5px solid var(--acc);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.item.urgent{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel))}
+.item.tertunda{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--panel))}
+.item small{display:block;color:var(--mute);font-size:12px} .item p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#login{position:fixed;inset:0;z-index:300;background:var(--bg);display:grid;place-items:center;padding:20px}
+.kotak{width:100%;max-width:380px;border-radius:22px;padding:24px;display:grid;gap:12px}
+.kotak input{font-size:16px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--chip);padding:11px 14px;cursor:text}
+.kotak button{min-height:46px;border:0;border-radius:14px;background:var(--acc-btn);color:#fff;font-weight:600}
+@media (min-width:900px){
+ .stat{grid-template-columns:repeat(4,1fr)}
+ #peta{overflow-x:auto}
+ .baris{grid-template-columns:repeat(var(--cols),minmax(var(--w),1fr))}
+ .baris>div:empty{display:block}
+ .kartu.lebar{grid-column:auto}
+}
 </style>
 </head>
 <body>
-<h1>Peta Kamar</h1>
+<div class="topnav"><div class="logo"><span class="mark"></span>Bed BI</div><nav id="menu"></nav><button class="titik" id="titik" aria-label="Buka menu">⋮</button></div>
+<div id="login" hidden><form class="kotak" id="form"><h1>Bed BI</h1><div id="pesan">Masukkan kunci akses.</div><input id="kunci" type="password" aria-label="Kunci akses" autocomplete="current-password" required><button>Masuk</button></form></div>
+<main class="app"><h1>Peta Kamar</h1>
 <div id="info">Memuat...</div>
 <nav id="tab"></nav>
 <div class="stat" id="stat"></div>
 <div class="legenda" id="legenda"></div>
 <div id="peta"></div>
+</main>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzKxNa7czZKt6ImWksd_BrCfXMVfLDRE5GINoQyhB6tmX2aV30oxkQWtrnRkviBgmok/exec';
-// VIEW_KEY ditanam di sini: siapa pun yang bisa membuka halaman ini bisa melihat isinya.
-const key = 'j2PKbrA8dn8CIzmGNzJ0jSO83FKYS5U1';
+// Kunci TIDAK ditanam di file; diketik sekali lalu diingat di perangkat ini.
+let key = '';
+try { key = localStorage.getItem('kunci') || ''; } catch (e) {}
+function mintaKunci(pesan) {
+  document.getElementById('login').hidden = false;
+  if (pesan) document.getElementById('pesan').textContent = pesan;
+}
 const DENAH = {"Ward 6":{"label":"Ward Lantai 6 BI","baris":[["6101","6102","6103","6105","6106","6107","6108","6109","6110"],["6119","6118","6117","6116","6115"],["6111","6112"]],"kartu":{"6111":{"kelas":"Class 2","tanda":"","kolom":[[["A","6111A"]],[["B","6111B"],["C","6111C"]]]},"6112":{"kelas":"Class 3","tanda":"","kolom":[[["A","6112A"],["B","6112B"],["C","6112C"]],[["E","6112E"],["D","6112D"]]]},"6115":{"kelas":"Class 1","tanda":"","kolom":[[["A","6115A"]],[["B","6115B"]]]},"6116":{"kelas":"Class 1","tanda":"","kolom":[[["A","6116A"]],[["B","6116B"]]]},"6117":{"kelas":"Class 1","tanda":"","kolom":[[["B","6117B"]],[["A","6117A"]]]},"6118":{"kelas":"Class 1","tanda":"","kolom":[[["A","6118A"]],[["B","6118B"]]]},"6119":{"kelas":"Class 1","tanda":"","kolom":[[["A","6119A"]],[["B","6119B"]]]},"6101":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6101"]]]},"6102":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6102"]]]},"6103":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6103"]]]},"6105":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6105"]]]},"6106":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6106"]]]},"6107":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6107"]]]},"6108":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6108"]]]},"6109":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6109"]]]},"6110":{"kelas":"Suite","tanda":"adhoc","kolom":[[[null,"6110"]]]}}},"Ward 7":{"label":"Ward Lantai 7 BI","baris":[["7101","7102","7103","7105","7106","7107","7108"],["7112","7111","7110",null,null,null,"7109"]],"kartu":{"7101":{"kelas":"Class 3","tanda":"","kolom":[[["C","7101C"],["B","7101B"],["A","7101A"]],[["D","7101D"],["E","7101E"]]]},"7102":{"kelas":"Class 3","tanda":"","kolom":[[["D","7102D"],["E","7102E"]],[["C","7102C"],["B","7102B"],["A","7102A"]]]},"7103":{"kelas":"Class 2","tanda":"","kolom":[[["A","7103A"],["B","7103B"],["C","7103C"]]]},"7106":{"kelas":"Class 1","tanda":"","kolom":[[["A","7106A"],["B","7106B"]]]},"7107":{"kelas":"Class 1","tanda":"","kolom":[[["A","7107A"],["B","7107B"]]]},"7108":{"kelas":"Class 2","tanda":"","kolom":[[["A","7108A"],["B","7108B"],["C","7108C"]]]},"7109":{"kelas":"Class 1","tanda":"","kolom":[[["A","7109A"]],[["B","7109B"]]]},"7110":{"kelas":"Class 1","tanda":"","kolom":[[["A","7110A"]],[["B","7110B"]]]},"7111":{"kelas":"Class 1","tanda":"","kolom":[[["A","7111A"]],[["B","7111B"]]]},"7112":{"kelas":"Class 1","tanda":"","kolom":[[["A","7112A"]],[["B","7112B"]]]},"7105":{"kelas":"Isolasi","tanda":"iso","kolom":[[[null,"7105"]]]}}},"Ward 8":{"label":"Ward Lantai 8 BI","baris":[["8101","8102","8103","8105","8106","8107","8108","8109","8110","8111","8112","8115","8116"],["8130","8129","8128","8127","8126","8125","8123","8122","8121","8120","8119","8118","8117"]],"kartu":{"8122":{"kelas":"Class 1","tanda":"","kolom":[[["A","8122A"],["B","8122B"]]]},"8123":{"kelas":"Class 1","tanda":"","kolom":[[["A","8123A"],["B","8123B"]]]},"8125":{"kelas":"Class 1","tanda":"","kolom":[[["A","8125A"],["B","8125B"]]]},"8126":{"kelas":"Class 1","tanda":"","kolom":[[["A","8126A"],["B","8126B"]]]},"8127":{"kelas":"Class 1","tanda":"","kolom":[[["A","8127A"],["B","8127B"]]]},"8128":{"kelas":"Class 1","tanda":"","kolom":[[["A","8128A"],["B","8128B"]]]},"8129":{"kelas":"Class 1","tanda":"","kolom":[[["A","8129A"],["B","8129B"]]]},"8101":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8101"]]]},"8102":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8102"]]]},"8103":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8103"]]]},"8105":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8105"]]]},"8106":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8106"]]]},"8107":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8107"]]]},"8108":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8108"]]]},"8109":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8109"]]]},"8110":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8110"]]]},"8111":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8111"]]]},"8112":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8112"]]]},"8115":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8115"]]]},"8116":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8116"]]]},"8117":{"kelas":"Suite","tanda":"adhoc","kolom":[[[null,"8117"]]]},"8118":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8118"]]]},"8119":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8119"]]]},"8120":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8120"]]]},"8121":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8121"]]]},"8130":{"kelas":"Isolasi","tanda":"iso","kolom":[[[null,"8130"]]]}}},"Ward 9":{"label":"Ward Lantai 9 BI","baris":[["9101","9102","9103","9105","9106","9107","9108","9109","9110","9111","9112","9115","9116"],[null,null,null,null,null,null,null,null,null,null,null,null,"9117"],["9130","9129","9128","9127","9126","9125","9123","9122","9121","9120","9119","9118"]],"kartu":{"9101":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9101"]]]},"9102":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9102"]]]},"9103":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9103"]]]},"9105":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9105"]]]},"9106":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9106"]]]},"9107":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9107"]]]},"9108":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9108"]]]},"9109":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9109"]]]},"9110":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9110"]]]},"9111":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9111"]]]},"9112":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9112"]]]},"9115":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9115"]]]},"9116":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9116"]]]},"9117":{"kelas":"Suite","tanda":"adhoc","kolom":[[[null,"9117"]]]},"9118":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9118"]]]},"9119":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9119"]]]},"9120":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9120"]]]},"9121":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9121"]]]},"9122":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9122"]]]},"9123":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9123"]]]},"9125":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9125"]]]},"9126":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9126"]]]},"9127":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9127"]]]},"9128":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9128"]]]},"9129":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9129"]]]},"9130":{"kelas":"Isolasi","tanda":"iso","kolom":[[[null,"9130"]]]}}},"Kamar Bayi BI":{"label":"Kamar Bayi BI","baris":[["KB A","KB B","KB C","KB D","KB E"],["KB F","KB G","KB H","KB I","KB J"]],"kartu":{"KB A":{"kelas":"","tanda":"","kolom":[[[null,"KB A"]]]},"KB B":{"kelas":"","tanda":"","kolom":[[[null,"KB B"]]]},"KB C":{"kelas":"","tanda":"","kolom":[[[null,"KB C"]]]},"KB D":{"kelas":"","tanda":"","kolom":[[[null,"KB D"]]]},"KB E":{"kelas":"","tanda":"","kolom":[[[null,"KB E"]]]},"KB F":{"kelas":"","tanda":"","kolom":[[[null,"KB F"]]]},"KB G":{"kelas":"","tanda":"","kolom":[[[null,"KB G"]]]},"KB H":{"kelas":"","tanda":"","kolom":[[[null,"KB H"]]]},"KB I":{"kelas":"","tanda":"","kolom":[[[null,"KB I"]]]},"KB J":{"kelas":"","tanda":"","kolom":[[[null,"KB J"]]]}}},"ICU BI":{"label":"ICU BI","baris":[["ICU Bed E","ICU Bed D","ICU Bed C","ICU Bed B","ICU Bed A","ICU Bed F","ICU Bed G","ICU Bed H"],["ICU Isolasi","ICU Bed I","ICU Bed J","ICU Bed K"]],"kartu":{"ICU Bed A":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed A"]]]},"ICU Bed B":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed B"]]]},"ICU Bed C":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed C"]]]},"ICU Bed D":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed D"]]]},"ICU Bed E":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed E"]]]},"ICU Bed F":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed F"]]]},"ICU Bed G":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed G"]]]},"ICU Bed H":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed H"]]]},"ICU Bed I":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed I"]]]},"ICU Bed J":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed J"]]]},"ICU Bed K":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed K"]]]},"ICU Isolasi":{"kelas":"","tanda":"","kolom":[[[null,"ICU Isolasi"]]]}}},"NICU BI":{"label":"NICU BI","baris":[["NICU-01","Baby Room Intermediate"]],"kartu":{"NICU-01":{"kelas":"","tanda":"","kolom":[[["A","NICU-01 Bed A"],["B","NICU-01 Bed B"],["C","NICU-01 Bed C"]]]},"Baby Room Intermediate":{"kelas":"","tanda":"","kolom":[[["01","NICU Intermediate 01"],["02","NICU Intermediate 02"]]]}}}};
 const NAMA = {t:'Terisi', r:'Rencana Pulang', p:'Pulang', m:'Pindah Kamar', b:'Waiting'};
 const WARNA = {t:'#64748b', r:'#f97316', p:'#eab308'};
-let data = null, lokasi = 'Ward 6';
+let data = null, lokasi = 'Ward 6', menu = 'peta';
+const MENU = {peta:'Peta Kamar', operan:'Operan RI', waiting:'Waiting List', reservasi:'Reservasi'};
 const $ = id => document.getElementById(id);
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -57,9 +103,36 @@ function legenda() {
     const s = el('span'), i = el('i'); i.style.background = w; s.append(i, n); $('legenda').append(s);
   });
 }
+function daftar() {
+  const list = (data && data[menu]) || [];
+  if (!list.length) return [el('div', 'item', data ? 'Belum ada data ' + MENU[menu] + '.' : 'Memuat...')];
+  let grup = '';
+  return list.flatMap(x => {
+    const k = el('div', 'item ' + (x.warna || ''));
+    k.append(el('div', 'nm', x.nama || 'Catatan umum'));
+    if (menu !== 'operan') {
+      k.append(el('small', '', [x.kamar || 'Belum dapat kamar', x.kelas, x.jadwal].filter(Boolean).join(', ')));
+      return [k];
+    }
+    if (x.masuk) k.append(el('small', '', 'Masuk ' + x.masuk));
+    k.append(el('p', '', x.catatan));
+    const baru = x.kategori !== grup;
+    grup = x.kategori;
+    return baru ? [el('h2', '', grup), k] : [k];
+  });
+}
 function gambar() {
+  $('menu').replaceChildren(...Object.entries(MENU).map(([k, n]) => {
+    const b = el('button', k === menu ? 'aktif' : '', n);
+    b.onclick = () => { menu = k; $('menu').classList.remove('buka'); gambar(); };
+    return b;
+  }));
+  const peta = menu === 'peta';
+  ['tab', 'stat', 'legenda'].forEach(i => $(i).style.display = peta ? '' : 'none');
+  document.querySelector('.app h1').textContent = MENU[menu];
+  if (!peta) { $('peta').replaceChildren(...daftar()); return; }
   $('tab').replaceChildren(...Object.keys(DENAH).map(k => {
-    const b = el('button', k === lokasi ? 'aktif' : '', DENAH[k].label);
+    const b = el('button', k === lokasi ? 'aktif' : '', DENAH[k].label.replace('Ward ', '').replace(' BI', ''));
     b.onclick = () => { lokasi = k; gambar(); };
     return b;
   }));
@@ -75,13 +148,14 @@ function gambar() {
     const line = el('div', 'baris');
     const lebar = lokasi === 'Ward 8' || lokasi === 'Ward 9' ? 92 : 130;
     const kolom = Math.max(...d.baris.map(r => r.length));
-    line.style.gridTemplateColumns = `repeat(${kolom}, minmax(${lebar}px, 1fr))`;
+    line.style.setProperty('--cols', kolom);
+    line.style.setProperty('--w', lebar + 'px');
     row.forEach(g => line.append(g ? kartu(g, d.kartu[g], isi) : el('div')));
     return line;
   }));
 }
 function kartu(g, c, isi) {
-  const k = el('div', 'kartu ' + c.tanda);
+  const k = el('div', 'kartu ' + c.tanda + (c.kolom.flat().length > 1 ? ' lebar' : ''));
   const kode = c.kolom.flat().map(x => isi[x[1]] || '').join('');
   const vip = c.kelas === 'VIP' || c.kelas === 'Suite';
   const head = el('div', 'kepala', g + (c.kelas && lokasi !== 'Ward 8' && lokasi !== 'Ward 9' ? ' · ' + c.kelas : ''));
@@ -96,6 +170,7 @@ function kartu(g, c, isi) {
       const bed = el('div', 'bed' + (pokok && pokok !== 'b' ? ' isi ' : ' ') + pokok);
       if (!vip) bed.append(el('b', '', huruf ? 'Bed ' + huruf : id));
       bed.append(el('span', '', pokok ? NAMA[pokok] + (s.length > 1 ? ' (' + s.length + ' pasien)' : '') : 'Kosong'));
+      ((data.nama || {})[lokasi]?.[id] || []).forEach(n => bed.append(el('span', 'nm', n)));
       kol.append(bed);
     });
     wrap.append(kol);
@@ -104,10 +179,15 @@ function kartu(g, c, isi) {
   return k;
 }
 async function muat() {
+  if (!key) { mintaKunci(); return; }
   try {
     const res = await fetch(API + '?format=json&k=' + encodeURIComponent(key));
     const teks = await res.text();
-    if (teks.trim() === 'Akses ditolak') { $('info').textContent = 'Kunci ditolak Apps Script.'; return; }
+    if (teks.trim() === 'Akses ditolak') {
+      try { localStorage.removeItem('kunci'); } catch (e) {}
+      key = ''; data = null; gambar();
+      mintaKunci('Kunci salah, coba lagi.'); return;
+    }
     data = JSON.parse(teks);
     $('info').textContent = !data ? 'Belum ada data dari komputer admission.'
       : !data.kamar ? 'Data masih format lama. Perbarui sync_online.py dan Code.gs.'
@@ -117,7 +197,14 @@ async function muat() {
     $('info').textContent = 'Gagal memuat. Cek deployment Apps Script (akses: Anyone) dan koneksi.';
   }
 }
-legenda(); gambar(); muat(); setInterval(muat, 60000);
+$('titik').onclick = () => $('menu').classList.toggle('buka');
+$('form').onsubmit = e => {
+  e.preventDefault();
+  key = $('kunci').value.trim(); $('kunci').value = '';
+  try { localStorage.setItem('kunci', key); } catch (x) {}
+  $('login').hidden = true; muat();
+};
+legenda(); gambar(); muat(); setInterval(() => { if (key) muat(); }, 60000);
 </script>
 </body>
 </html>
