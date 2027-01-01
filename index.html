@@ -79,7 +79,7 @@ button,input{font:inherit;color:var(--ink);cursor:pointer}
 <div id="peta"></div>
 </main>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbx8w4TUXQIxtpY7Fxx__OxYk-tv2FgzlAJK41XTuDW1UNvqbaZ3wYEkrpzA_50J2_5G/exec';
+const API = 'https://script.google.com/macros/s/AKfycbxsyvklaYqnlLIAQ36HLDO43hu5CKLgmm-2RBr3ijk1j9x0eANIH2G9pLXFBXxp1JEp/exec';
 // Kunci TIDAK ditanam di file; diketik sekali lalu diingat di perangkat ini.
 let key = '';
 try { key = localStorage.getItem('kunci') || ''; } catch (e) {}
@@ -178,22 +178,39 @@ function kartu(g, c, isi) {
   k.append(head, wrap);
   return k;
 }
+// Data terakhir yang lengkap disimpan di browser ini, supaya peta tidak mendadak kosong.
+const lengkap = d => !!(d && d.kamar && (Object.values(d.kamar).some(k => Object.keys(k).length)
+  || !(d.lokasi || []).some(l => l.terisi > 0 || l.dibooking > 0)));
+function ambilSimpanan() {
+  try { return JSON.parse(localStorage.getItem('data')); } catch (e) { return null; }
+}
+function tampilSimpanan(alasan) {
+  const lama = ambilSimpanan();
+  if (!lama) return false;
+  data = lama; gambar();
+  $('info').textContent = alasan + ' Menampilkan data tersimpan: ' + lama.waktu + ' WIB.';
+  return true;
+}
 async function muat() {
   if (!key) { mintaKunci(); return; }
   try {
     const res = await fetch(API + '?format=json&k=' + encodeURIComponent(key));
     const teks = await res.text();
     if (teks.trim() === 'Akses ditolak') {
-      try { localStorage.removeItem('kunci'); } catch (e) {}
+      try { localStorage.removeItem('kunci'); localStorage.removeItem('data'); } catch (e) {}
       key = ''; data = null; gambar();
       mintaKunci('Kunci salah, coba lagi.'); return;
     }
-    data = JSON.parse(teks);
+    const baru = JSON.parse(teks);
+    if (!lengkap(baru) && tampilSimpanan('Kiriman terbaru tidak lengkap.')) return;
+    data = baru;
+    if (lengkap(baru)) try { localStorage.setItem('data', teks); } catch (e) {}
     $('info').textContent = !data ? 'Belum ada data dari komputer admission.'
       : !data.kamar ? 'Data masih format lama. Perbarui sync_online.py dan Code.gs.'
       : 'Update: ' + data.waktu + ' WIB · Antrean wait list: ' + data.antrean;
     gambar();
   } catch (e) {
+    if (tampilSimpanan('Gagal memuat.')) return;
     $('info').textContent = 'Gagal memuat. Cek deployment Apps Script (akses: Anyone) dan koneksi.';
   }
 }
@@ -204,7 +221,7 @@ $('form').onsubmit = e => {
   try { localStorage.setItem('kunci', key); } catch (x) {}
   $('login').hidden = true; muat();
 };
-legenda(); gambar(); muat(); setInterval(() => { if (key) muat(); }, 60000);
+legenda(); if (key) data = ambilSimpanan(); gambar(); muat(); setInterval(() => { if (key) muat(); }, 60000);
 </script>
 </body>
 </html>
