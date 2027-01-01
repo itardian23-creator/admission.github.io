@@ -20,8 +20,8 @@
 <script>
 // GANTI dengan URL Web app Apps Script kamu (berakhiran /exec)
 const API = 'https://script.google.com/macros/s/AKfycbzjKUh7-4EPkc0t5aI261zvEGBPPy1XLMdwvuVDzbmV7euAu5Vh4TQmquGGEJAM1o8/exec';
-// Kunci TIDAK ditulis di sini; ambil dari link: .../#k=VIEW_KEY
-const key = new URLSearchParams(location.hash.slice(1)).get('k');
+// VIEW_KEY ditanam di sini: siapa pun yang bisa membuka halaman ini bisa melihat angkanya.
+const key = 'j2PKbrA8dn8CIzmGNzJ0jSO83FKYS5U1';
 
 function el(tag, text, cls) {
   const e = document.createElement(tag);
@@ -31,7 +31,6 @@ function el(tag, text, cls) {
 
 async function muat() {
   const info = document.getElementById('info');
-  if (!key) { info.textContent = 'Link kurang lengkap (#k=... tidak ada).'; return; }
   try {
     const res = await fetch(API + '?format=json&k=' + encodeURIComponent(key));
     const d = await res.json();
