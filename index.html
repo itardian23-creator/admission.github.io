@@ -120,7 +120,23 @@ function dashboard() {
     });
     kat.append(el('small', '', k.nama + ': ' + k.aktif + ' aktif, ' + k.selesai + ' selesai'), garis);
   });
-  return [kotak, kat, el('h2', '', 'Catatan aktif')];
+  // Poin: input 0,1, edit 0,1, selesai 2. Dihitung x10 supaya tidak ada galat desimal.
+  const poin = p => p.input + p.edit + p.selesai * 20;
+  const tulis = v => (v / 10).toLocaleString('id-ID');
+  const daftarPetugas = d.peringkat || [];
+  const total = daftarPetugas.reduce((a, p) => a + poin(p), 0) || 1;
+  const juara = el('div', 'item');
+  juara.append(el('div', 'nm', 'Petugas paling aktif (' + d.bulan + ')'), el('small', '', 'Poin: input 0,1, edit 0,1, selesai 2'));
+  daftarPetugas.forEach((p, no) => {
+    const baris = el('div'); baris.style.marginTop = '10px';
+    const atas = el('div'); atas.style.cssText = 'display:flex;justify-content:space-between;gap:10px;font-weight:700';
+    atas.append(el('span', '', (no + 1) + '. ' + p.nama), el('span', '', tulis(poin(p))));
+    const garis = el('div');
+    garis.style.cssText = 'height:8px;border-radius:99px;background:#0f8a66;width:' + (poin(p) / (poin(daftarPetugas[0]) || 1) * 100) + '%';
+    baris.append(atas, garis, el('small', '', Math.round(poin(p) / total * 100) + '% dari total, input ' + p.input + ', edit ' + p.edit + ', selesai ' + p.selesai));
+    juara.append(baris);
+  });
+  return [kotak, kat, ...(daftarPetugas.length ? [juara] : []), el('h2', '', 'Catatan aktif')];
 }
 function daftar() {
   const list = (data && data[menu]) || [];
