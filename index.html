@@ -3,52 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ketersediaan Bed</title>
+<title>Peta Kamar</title>
 <style>
-  body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#1f2933}
-  h1{font-size:20px;margin:0 0 4px} p{margin:0 0 16px;color:#616e7c}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-  .card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px #0002}
-  .card h2{font-size:15px;margin:0} .big{font-size:36px;font-weight:700;color:#0f7b55}
-  .nol{color:#b42318} .card div:last-child{font-size:13px;color:#616e7c}
+:root{color-scheme:light dark;--bg:#f4f7f6;--panel:#fff;--ink:#0e1f1a;--mute:#5b6e67;--line:rgba(14,40,30,.12);--acc:#0f8a66;--red:#e5484d;--amber:#d97706}
+@media (prefers-color-scheme:dark){:root{--bg:#08110e;--panel:#0f1b17;--ink:#e6f1ed;--mute:#92a9a1;--line:rgba(255,255,255,.12);--acc:#34d399}}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:16px;background:var(--bg);color:var(--ink)}
+h1{margin:0;font-size:28px} #info{color:var(--mute);font-size:13px;margin:4px 0 12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px}
+nav button.aktif{background:var(--acc);color:#fff;border-color:transparent}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.stat div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 18px;min-width:100px;font-size:11px;color:var(--mute);text-transform:uppercase}
+.stat b{display:block;font-size:20px;color:var(--ink)}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:14px}
+.legenda i{display:inline-block;width:13px;height:13px;border-radius:5px;margin-right:6px;vertical-align:-2px}
+#peta{overflow-x:auto;padding-bottom:8px}
+.baris{display:grid;gap:8px;margin-bottom:18px;align-items:start}
+.kartu{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:5px}
+.kartu.iso{border-color:var(--red)} .kartu.adhoc{border-color:var(--amber)}
+.kepala{color:#fff;border-radius:8px;text-align:center;font-weight:800;font-size:13px;padding:8px 2px;margin-bottom:5px}
+.bed-wrap{display:flex;gap:4px} .kolom{flex:1;display:flex;flex-direction:column;gap:4px}
+.bed{border-radius:8px;border:1px solid var(--line);min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11px;padding:4px 2px;color:var(--mute)}
+.bed b{font-size:12px;color:var(--ink)}
+.bed.isi{background:#64748b22;border-left:5px solid #64748b;color:var(--ink)}
+.bed.r{border-left-color:#f97316;background:#f9731626} .bed.p{border-left-color:#eab308;background:#eab30826}
+.bed.m{border-left-color:#22c55e} .bed.b{border:1.5px dashed var(--acc);color:var(--acc)}
 </style>
 </head>
 <body>
-<h1>Ketersediaan Bed</h1>
-<p id="info">Memuat...</p>
-<div class="grid" id="grid"></div>
+<h1>Peta Kamar</h1>
+<div id="info">Memuat...</div>
+<nav id="tab"></nav>
+<div class="stat" id="stat"></div>
+<div class="legenda" id="legenda"></div>
+<div id="peta"></div>
 <script>
-// GANTI dengan URL Web app Apps Script kamu (berakhiran /exec)
-const API = 'https://script.google.com/macros/s/AKfycbxRQOvBdh3Anxi2Q_akCuGIqHH4i6ii_WJO9qqBjJhYCP4FbU-mGokm9ST2u7XgXnxk/exec';
-// VIEW_KEY ditanam di sini: siapa pun yang bisa membuka halaman ini bisa melihat angkanya.
+const API = 'https://script.google.com/macros/s/AKfycbzKxNa7czZKt6ImWksd_BrCfXMVfLDRE5GINoQyhB6tmX2aV30oxkQWtrnRkviBgmok/exec';
+// VIEW_KEY ditanam di sini: siapa pun yang bisa membuka halaman ini bisa melihat isinya.
 const key = 'j2PKbrA8dn8CIzmGNzJ0jSO83FKYS5U1';
-
-function el(tag, text, cls) {
+const DENAH = {"Ward 6":{"label":"Ward Lantai 6 BI","baris":[["6101","6102","6103","6105","6106","6107","6108","6109","6110"],["6119","6118","6117","6116","6115"],["6111","6112"]],"kartu":{"6111":{"kelas":"Class 2","tanda":"","kolom":[[["A","6111A"]],[["B","6111B"],["C","6111C"]]]},"6112":{"kelas":"Class 3","tanda":"","kolom":[[["A","6112A"],["B","6112B"],["C","6112C"]],[["E","6112E"],["D","6112D"]]]},"6115":{"kelas":"Class 1","tanda":"","kolom":[[["A","6115A"]],[["B","6115B"]]]},"6116":{"kelas":"Class 1","tanda":"","kolom":[[["A","6116A"]],[["B","6116B"]]]},"6117":{"kelas":"Class 1","tanda":"","kolom":[[["B","6117B"]],[["A","6117A"]]]},"6118":{"kelas":"Class 1","tanda":"","kolom":[[["A","6118A"]],[["B","6118B"]]]},"6119":{"kelas":"Class 1","tanda":"","kolom":[[["A","6119A"]],[["B","6119B"]]]},"6101":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6101"]]]},"6102":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6102"]]]},"6103":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6103"]]]},"6105":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6105"]]]},"6106":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6106"]]]},"6107":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6107"]]]},"6108":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6108"]]]},"6109":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"6109"]]]},"6110":{"kelas":"Suite","tanda":"adhoc","kolom":[[[null,"6110"]]]}}},"Ward 7":{"label":"Ward Lantai 7 BI","baris":[["7101","7102","7103","7105","7106","7107","7108"],["7112","7111","7110",null,null,null,"7109"]],"kartu":{"7101":{"kelas":"Class 3","tanda":"","kolom":[[["C","7101C"],["B","7101B"],["A","7101A"]],[["D","7101D"],["E","7101E"]]]},"7102":{"kelas":"Class 3","tanda":"","kolom":[[["D","7102D"],["E","7102E"]],[["C","7102C"],["B","7102B"],["A","7102A"]]]},"7103":{"kelas":"Class 2","tanda":"","kolom":[[["A","7103A"],["B","7103B"],["C","7103C"]]]},"7106":{"kelas":"Class 1","tanda":"","kolom":[[["A","7106A"],["B","7106B"]]]},"7107":{"kelas":"Class 1","tanda":"","kolom":[[["A","7107A"],["B","7107B"]]]},"7108":{"kelas":"Class 2","tanda":"","kolom":[[["A","7108A"],["B","7108B"],["C","7108C"]]]},"7109":{"kelas":"Class 1","tanda":"","kolom":[[["A","7109A"]],[["B","7109B"]]]},"7110":{"kelas":"Class 1","tanda":"","kolom":[[["A","7110A"]],[["B","7110B"]]]},"7111":{"kelas":"Class 1","tanda":"","kolom":[[["A","7111A"]],[["B","7111B"]]]},"7112":{"kelas":"Class 1","tanda":"","kolom":[[["A","7112A"]],[["B","7112B"]]]},"7105":{"kelas":"Isolasi","tanda":"iso","kolom":[[[null,"7105"]]]}}},"Ward 8":{"label":"Ward Lantai 8 BI","baris":[["8101","8102","8103","8105","8106","8107","8108","8109","8110","8111","8112","8115","8116"],["8130","8129","8128","8127","8126","8125","8123","8122","8121","8120","8119","8118","8117"]],"kartu":{"8122":{"kelas":"Class 1","tanda":"","kolom":[[["A","8122A"],["B","8122B"]]]},"8123":{"kelas":"Class 1","tanda":"","kolom":[[["A","8123A"],["B","8123B"]]]},"8125":{"kelas":"Class 1","tanda":"","kolom":[[["A","8125A"],["B","8125B"]]]},"8126":{"kelas":"Class 1","tanda":"","kolom":[[["A","8126A"],["B","8126B"]]]},"8127":{"kelas":"Class 1","tanda":"","kolom":[[["A","8127A"],["B","8127B"]]]},"8128":{"kelas":"Class 1","tanda":"","kolom":[[["A","8128A"],["B","8128B"]]]},"8129":{"kelas":"Class 1","tanda":"","kolom":[[["A","8129A"],["B","8129B"]]]},"8101":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8101"]]]},"8102":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8102"]]]},"8103":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8103"]]]},"8105":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8105"]]]},"8106":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8106"]]]},"8107":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8107"]]]},"8108":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8108"]]]},"8109":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8109"]]]},"8110":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8110"]]]},"8111":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8111"]]]},"8112":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8112"]]]},"8115":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8115"]]]},"8116":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8116"]]]},"8117":{"kelas":"Suite","tanda":"adhoc","kolom":[[[null,"8117"]]]},"8118":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8118"]]]},"8119":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8119"]]]},"8120":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8120"]]]},"8121":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"8121"]]]},"8130":{"kelas":"Isolasi","tanda":"iso","kolom":[[[null,"8130"]]]}}},"Ward 9":{"label":"Ward Lantai 9 BI","baris":[["9101","9102","9103","9105","9106","9107","9108","9109","9110","9111","9112","9115","9116"],[null,null,null,null,null,null,null,null,null,null,null,null,"9117"],["9130","9129","9128","9127","9126","9125","9123","9122","9121","9120","9119","9118"]],"kartu":{"9101":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9101"]]]},"9102":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9102"]]]},"9103":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9103"]]]},"9105":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9105"]]]},"9106":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9106"]]]},"9107":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9107"]]]},"9108":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9108"]]]},"9109":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9109"]]]},"9110":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9110"]]]},"9111":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9111"]]]},"9112":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9112"]]]},"9115":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9115"]]]},"9116":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9116"]]]},"9117":{"kelas":"Suite","tanda":"adhoc","kolom":[[[null,"9117"]]]},"9118":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9118"]]]},"9119":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9119"]]]},"9120":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9120"]]]},"9121":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9121"]]]},"9122":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9122"]]]},"9123":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9123"]]]},"9125":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9125"]]]},"9126":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9126"]]]},"9127":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9127"]]]},"9128":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9128"]]]},"9129":{"kelas":"VIP","tanda":"adhoc","kolom":[[[null,"9129"]]]},"9130":{"kelas":"Isolasi","tanda":"iso","kolom":[[[null,"9130"]]]}}},"Kamar Bayi BI":{"label":"Kamar Bayi BI","baris":[["KB A","KB B","KB C","KB D","KB E"],["KB F","KB G","KB H","KB I","KB J"]],"kartu":{"KB A":{"kelas":"","tanda":"","kolom":[[[null,"KB A"]]]},"KB B":{"kelas":"","tanda":"","kolom":[[[null,"KB B"]]]},"KB C":{"kelas":"","tanda":"","kolom":[[[null,"KB C"]]]},"KB D":{"kelas":"","tanda":"","kolom":[[[null,"KB D"]]]},"KB E":{"kelas":"","tanda":"","kolom":[[[null,"KB E"]]]},"KB F":{"kelas":"","tanda":"","kolom":[[[null,"KB F"]]]},"KB G":{"kelas":"","tanda":"","kolom":[[[null,"KB G"]]]},"KB H":{"kelas":"","tanda":"","kolom":[[[null,"KB H"]]]},"KB I":{"kelas":"","tanda":"","kolom":[[[null,"KB I"]]]},"KB J":{"kelas":"","tanda":"","kolom":[[[null,"KB J"]]]}}},"ICU BI":{"label":"ICU BI","baris":[["ICU Bed E","ICU Bed D","ICU Bed C","ICU Bed B","ICU Bed A","ICU Bed F","ICU Bed G","ICU Bed H"],["ICU Isolasi","ICU Bed I","ICU Bed J","ICU Bed K"]],"kartu":{"ICU Bed A":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed A"]]]},"ICU Bed B":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed B"]]]},"ICU Bed C":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed C"]]]},"ICU Bed D":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed D"]]]},"ICU Bed E":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed E"]]]},"ICU Bed F":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed F"]]]},"ICU Bed G":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed G"]]]},"ICU Bed H":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed H"]]]},"ICU Bed I":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed I"]]]},"ICU Bed J":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed J"]]]},"ICU Bed K":{"kelas":"","tanda":"","kolom":[[[null,"ICU Bed K"]]]},"ICU Isolasi":{"kelas":"","tanda":"","kolom":[[[null,"ICU Isolasi"]]]}}},"NICU BI":{"label":"NICU BI","baris":[["NICU-01","Baby Room Intermediate"]],"kartu":{"NICU-01":{"kelas":"","tanda":"","kolom":[[["A","NICU-01 Bed A"],["B","NICU-01 Bed B"],["C","NICU-01 Bed C"]]]},"Baby Room Intermediate":{"kelas":"","tanda":"","kolom":[[["01","NICU Intermediate 01"],["02","NICU Intermediate 02"]]]}}}};
+const NAMA = {t:'Terisi', r:'Rencana Pulang', p:'Pulang', m:'Pindah Kamar', b:'Waiting'};
+const WARNA = {t:'#64748b', r:'#f97316', p:'#eab308'};
+let data = null, lokasi = 'Ward 6';
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
   const e = document.createElement(tag);
-  e.textContent = text; if (cls) e.className = cls;
+  if (cls) e.className = cls; if (text !== undefined) e.textContent = text;
   return e;
 }
-
+function legenda() {
+  [['#94a3b8','Kosong'],['#64748b','Terisi'],['#f97316','Rencana Pulang'],['#eab308','Pulang'],['#22c55e','Pindah Kamar'],['#0f8a66','Waiting'],['#d97706','Bisa ADHOC'],['#e5484d','Isolasi']].forEach(([w,n]) => {
+    const s = el('span'), i = el('i'); i.style.background = w; s.append(i, n); $('legenda').append(s);
+  });
+}
+function gambar() {
+  $('tab').replaceChildren(...Object.keys(DENAH).map(k => {
+    const b = el('button', k === lokasi ? 'aktif' : '', DENAH[k].label);
+    b.onclick = () => { lokasi = k; gambar(); };
+    return b;
+  }));
+  if (!data || !data.kamar) { $('peta').replaceChildren(); $('stat').replaceChildren(); return; }
+  const d = DENAH[lokasi], isi = data.kamar[lokasi] || {};
+  const semua = Object.values(d.kartu).flatMap(c => c.kolom.flat().map(x => x[1]));
+  const terisi = semua.filter(r => /[trpm]/.test(isi[r] || '')).length;
+  const waiting = semua.filter(r => isi[r] === 'b').length;
+  $('stat').replaceChildren(...[['Total', semua.length], ['Terisi', terisi], ['Waiting', waiting], ['Kosong', semua.length - terisi - waiting]].map(([n, v]) => {
+    const x = el('div', '', n); x.append(el('b', '', v)); return x;
+  }));
+  $('peta').replaceChildren(...d.baris.map(row => {
+    const line = el('div', 'baris');
+    const lebar = lokasi === 'Ward 8' || lokasi === 'Ward 9' ? 92 : 130;
+    const kolom = Math.max(...d.baris.map(r => r.length));
+    line.style.gridTemplateColumns = `repeat(${kolom}, minmax(${lebar}px, 1fr))`;
+    row.forEach(g => line.append(g ? kartu(g, d.kartu[g], isi) : el('div')));
+    return line;
+  }));
+}
+function kartu(g, c, isi) {
+  const k = el('div', 'kartu ' + c.tanda);
+  const kode = c.kolom.flat().map(x => isi[x[1]] || '').join('');
+  const vip = c.kelas === 'VIP' || c.kelas === 'Suite';
+  const head = el('div', 'kepala', g + (c.kelas && lokasi !== 'Ward 8' && lokasi !== 'Ward 9' ? ' · ' + c.kelas : ''));
+  const utama = vip && kode.includes('p') ? 'p' : vip && kode.includes('r') ? 'r' : /[trpm]/.test(kode) ? 't' : '';
+  head.style.background = WARNA[utama] || '#94a3b8';
+  const wrap = el('div', 'bed-wrap');
+  c.kolom.forEach(col => {
+    const kol = el('div', 'kolom');
+    col.forEach(([huruf, id]) => {
+      const s = isi[id] || '';
+      const pokok = ['p','r','m','t','b'].find(x => s.includes(x)) || '';
+      const bed = el('div', 'bed' + (pokok && pokok !== 'b' ? ' isi ' : ' ') + pokok);
+      if (!vip) bed.append(el('b', '', huruf ? 'Bed ' + huruf : id));
+      bed.append(el('span', '', pokok ? NAMA[pokok] + (s.length > 1 ? ' (' + s.length + ' pasien)' : '') : 'Kosong'));
+      kol.append(bed);
+    });
+    wrap.append(kol);
+  });
+  k.append(head, wrap);
+  return k;
+}
 async function muat() {
-  const info = document.getElementById('info');
   try {
     const res = await fetch(API + '?format=json&k=' + encodeURIComponent(key));
-    const d = await res.json();
-    if (!d) { info.textContent = 'Belum ada data dari komputer admission.'; return; }
-    info.textContent = 'Update: ' + d.waktu + ' WIB · Antrean wait list: ' + d.antrean;
-    document.getElementById('grid').replaceChildren(...d.lokasi.map(l => {
-      const c = el('div', '', 'card');
-      c.append(el('h2', l.nama),
-        el('div', l.tersedia, l.tersedia > 0 ? 'big' : 'big nol'),
-        el('div', `tersedia dari ${l.total} · terisi ${l.terisi} · dibooking ${l.dibooking} · rencana pulang ${l.rencana_pulang}`));
-      return c;
-    }));
+    const teks = await res.text();
+    if (teks.trim() === 'Akses ditolak') { $('info').textContent = 'Kunci ditolak Apps Script.'; return; }
+    data = JSON.parse(teks);
+    $('info').textContent = !data ? 'Belum ada data dari komputer admission.'
+      : !data.kamar ? 'Data masih format lama. Perbarui sync_online.py dan Code.gs.'
+      : 'Update: ' + data.waktu + ' WIB · Antrean wait list: ' + data.antrean;
+    gambar();
   } catch (e) {
-    info.textContent = 'Gagal memuat. Cek URL, kunci, dan koneksi.';
+    $('info').textContent = 'Gagal memuat. Cek deployment Apps Script (akses: Anyone) dan koneksi.';
   }
 }
-muat();
-setInterval(muat, 60000);
+legenda(); gambar(); muat(); setInterval(muat, 60000);
 </script>
 </body>
 </html>
